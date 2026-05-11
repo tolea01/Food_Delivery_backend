@@ -1,73 +1,178 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Food Delivery Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A production-ready **NestJS + TypeScript** backend API for a Food Delivery domain, with modular architecture, PostgreSQL persistence through TypeORM, JWT authentication, Swagger API docs, and i18n validation support.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Table of Contents
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Environment Variables](#environment-variables)
+- [Run Locally (without Docker)](#run-locally-without-docker)
+- [Run with Docker (Development)](#run-with-docker-development)
+- [Run with Docker (Production-like)](#run-with-docker-production-like)
+- [API Documentation](#api-documentation)
+- [Testing & Quality](#testing--quality)
+- [CI/CD](#cicd)
+- [Troubleshooting](#troubleshooting)
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech Stack
+- **Framework:** NestJS 10
+- **Language:** TypeScript 5
+- **Database:** PostgreSQL
+- **ORM:** TypeORM
+- **Auth:** Passport + JWT
+- **Validation:** class-validator + nestjs-i18n validation pipe
+- **Docs:** @nestjs/swagger
+- **Testing:** Jest (unit + e2e)
+- **Containerization:** Docker + Docker Compose
+- **CI/CD:** GitHub Actions
 
-## Installation
-
+## Project Structure
 ```bash
-$ npm install
+src/
+  app/
+    modules/
+      auth/
+      user/
+      order/
+      customer/
+      product/
+      product-category/
+      geo/
+    config/
+    database/
+    docs/
+  i18n/
 ```
 
-## Running the app
+## Prerequisites
+- Node.js **20+**
+- npm **10+**
+- Docker **24+** and Docker Compose **v2+** (for containerized workflows)
 
-```bash
-# development
-$ npm run start
+## Environment Variables
+Create a `.env` file in the project root.
 
-# watch mode
-$ npm run start:dev
+```env
+# App
+PORT=3000
+APP_DEFAULT_LANGUAGE=en
 
-# production mode
-$ npm run start:prod
+# Database
+DB_TYPE=postgres
+DB_HOST=postgres
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_NAME=food_delivery
+
+# JWT
+JWT_SECRET=change_me_with_a_long_random_secret
+JWT_EXPIRE=1d
 ```
 
-## Test
+> Notes:
+> - For local non-Docker run, you can set `DB_HOST=localhost`.
+> - `DB_TYPE` should remain `postgres` for this setup.
+
+## Run Locally (without Docker)
+```bash
+npm install
+npm run build
+npm run start:dev
+```
+
+Default API URL: `http://localhost:3000`
+
+## Run with Docker (Development)
+This mode mounts source code and supports hot reload.
 
 ```bash
+docker compose --profile dev up --build
+```
+
+Services:
+- `api-dev`: NestJS in watch mode on `http://localhost:3000`
+- `postgres`: PostgreSQL on `localhost:5432`
+
+To stop:
+```bash
+docker compose --profile dev down
+```
+
+## Run with Docker (Production-like)
+This mode runs the app from the compiled `dist/` output in a minimal runtime image.
+
+```bash
+docker compose --profile prod up --build -d
+```
+
+Services:
+- `api`: NestJS production container on `http://localhost:3000`
+- `postgres`: PostgreSQL on `localhost:5432`
+
+To stop:
+```bash
+docker compose --profile prod down
+```
+
+## API Documentation
+Swagger is initialized during bootstrap.
+
+After startup, open:
+- `http://localhost:3000/docs`
+
+## Testing & Quality
+```bash
+# lint
+npm run lint
+
 # unit tests
-$ npm run test
+npm run test
 
 # e2e tests
-$ npm run test:e2e
+npm run test:e2e
 
-# test coverage
-$ npm run test:cov
+# coverage
+npm run test:cov
 ```
 
-## Support
+## CI/CD
+A GitHub Actions workflow is included at:
+- `.github/workflows/ci-cd.yml`
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### CI (on push and pull_request to `main`)
+- Installs dependencies (`npm ci`)
+- Runs lint
+- Runs tests
+- Builds the application
+- Builds Docker image for verification
 
-## Stay in touch
+### CD (on push to `main`)
+- Builds and pushes Docker image to GitHub Container Registry (`ghcr.io`) using:
+  - `GITHUB_TOKEN`
+- Image name format:
+  - `ghcr.io/<owner>/<repo>:latest`
+  - `ghcr.io/<owner>/<repo>:<commit_sha>`
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Required Repository Settings
+1. Ensure GitHub Actions is enabled.
+2. Ensure package write permissions are allowed for `GITHUB_TOKEN` (already declared in workflow permissions).
+3. (Optional) Protect `main` branch and require CI checks.
 
-## License
+## Troubleshooting
+- **Database connection fails in Docker:**
+  - Ensure `DB_HOST=postgres` (service name from `docker-compose.yml`).
+- **Port already in use:**
+  - Change published ports in `docker-compose.yml`.
+- **Container starts but app fails:**
+  - Verify required env vars are present and valid.
 
-Nest is [MIT licensed](LICENSE).
+---
+
+If you want, I can also add:
+- environment-specific `.env.example` files (`.env.dev`, `.env.prod`),
+- a migration strategy for production (`synchronize: false` + migrations),
+- automatic deployment to a VM/Kubernetes target in CD.
